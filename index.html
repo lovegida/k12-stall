@@ -71,6 +71,9 @@ img { display: block; }
 /* 最左邊的「說明手冊」分頁 */
 .tab-guide { min-width: 104px; background: var(--blue); }
 .tab-guide .tab-code span { display: inline-block; white-space: nowrap; }
+/* 最右邊的「意見回饋」分頁（測試期間） */
+.tab-feedback { min-width: 104px; background: var(--mint); }
+.tab-feedback .tab-code span { display: inline-block; white-space: nowrap; }
 .subnav-row[hidden] { display: none; }
 /* 每個部門的兩個頁面 */
 .subnav-row { max-width: 1240px; margin: 0 auto; padding: 0 16px 10px; display: flex; justify-content: center; }
@@ -92,8 +95,8 @@ img { display: block; }
 .icon-btn:hover { background: var(--blue); }
 .icon-btn.is-spinning svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-/* 比較窄的畫面：第一列網站名稱＋同步狀態，部門選單換到第二列置中（選單有 7 個按鈕，寬度不到 1400 就會跟網站名稱重疊） */
-@media (max-width: 1400px) {
+/* 比較窄的畫面：第一列網站名稱＋同步狀態，部門選單換到第二列置中（選單有 8 個按鈕，寬度不到約 1470 就會跟網站名稱重疊） */
+@media (max-width: 1480px) {
   .topbar-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 16px 6px; }
   .brand { grid-row: 1; grid-column: 1; }
   .sync { grid-row: 1; grid-column: 2; }
@@ -110,8 +113,8 @@ img { display: block; }
   .tab-code { font-size: 16px; }
   .tab-sub { display: none; }
   /* 手機上「說明手冊」排成兩行（說明／手冊），跟部門按鈕一樣寬 */
-  .tab-guide { min-width: 0; }
-  .tab-guide .tab-code { font-size: 13px; line-height: 1.15; }
+  .tab-guide, .tab-feedback { min-width: 0; }
+  .tab-guide .tab-code, .tab-feedback .tab-code { font-size: 13px; line-height: 1.15; }
   .subnav { display: flex; width: 100%; }
   .subnav-btn { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; }
   .subnav-btn svg, .subnav-btn .label-long { display: none; }
@@ -119,6 +122,14 @@ img { display: block; }
 }
 @media (max-width: 400px) {
   .sync-text { display: none; }
+}
+/* 很窄的手機（例如 iPhone SE）：8 個分頁按鈕擠一排，字縮小一點才不會超出按鈕 */
+@media (max-width: 380px) {
+  .topbar-inner { padding-left: 10px; padding-right: 10px; }
+  .tabs { gap: 4px; }
+  .tab { padding: 2px 1px; border-radius: 12px; }
+  .tab-code { font-size: 13px; }
+  .tab-guide .tab-code, .tab-feedback .tab-code { font-size: 11px; }
 }
 
 .demo-banner { background: var(--peach); border-bottom: var(--line); }
@@ -133,6 +144,31 @@ img { display: block; }
 /* 說明手冊頁（內容和截圖在 guide.html） */
 .guide-page { max-width: 860px; margin: 0 auto; padding: 26px 32px 32px; }
 @media (max-width: 600px) { .guide-page { padding: 18px 16px 24px; } }
+/* 意見回饋頁：布告欄、送出意見、大家的意見（按月份收合） */
+.feedback-page { max-width: 860px; margin: 0 auto; }
+.notice-lead { margin: 0 0 18px; }
+.fb-card { padding: 26px 30px 30px; margin-bottom: 36px; }
+.fb-card .section-title { font-size: 22px; }
+.fb-ok { margin-top: 16px; padding: 10px 14px; background: var(--mint); border: var(--line-thin); border-radius: var(--r-sm); font-size: 15px; }
+.fb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.fb-month { border: var(--line-thin); border-radius: var(--r-md); overflow: hidden; }
+.fb-month + .fb-month { margin-top: 12px; }
+.fb-month-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; background: var(--white); text-align: left; font-size: 17px; }
+.fb-month-head:hover { background: var(--blue); }
+.fb-month-count { font-size: 14px; color: var(--ink-soft); }
+.fb-chev { flex: none; margin-left: auto; transition: transform .15s; }
+.fb-month-head[aria-expanded="true"] .fb-chev { transform: rotate(180deg); }
+.fb-list { list-style: none; margin: 0; padding: 2px 16px 10px; border-top: 2px dashed rgba(62, 58, 57, .2); }
+.fb-item { padding: 14px 0; }
+.fb-item + .fb-item { border-top: 1px solid rgba(62, 58, 57, .15); }
+.fb-message { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.fb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
+.fb-badge { padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--peach); color: var(--ink); font-size: 12px; }
+.fb-reply { margin-top: 10px; padding: 10px 14px; background: var(--mint); border: var(--line-thin); border-radius: var(--r-sm); }
+.fb-reply-title { font-size: 13px; margin-bottom: 2px; }
+.fb-reply p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.fb-empty { margin: 4px 0 0; color: var(--ink-soft); }
+@media (max-width: 600px) { .fb-card { padding: 18px 16px 22px; } }
 
 /* ───── 按鈕 ───── */
 .btn {
@@ -349,7 +385,7 @@ img { display: block; }
 .camera-note ul { margin: 0; padding-left: 20px; }
 .camera-note li + li { margin-top: 2px; }
 .camera-note .is-key, .note .is-key { background: var(--pink); padding: 0 4px; border-radius: 4px; }
-.field input.is-invalid, .field select.is-invalid { background-color: var(--pink-tint); border-color: var(--danger); }
+.field input.is-invalid, .field select.is-invalid, .field textarea.is-invalid { background-color: var(--pink-tint); border-color: var(--danger); }
 .field-hint { font-size: 13px; color: var(--ink-soft); }
 .form-error { margin-top: 16px; padding: 10px 14px; background: var(--pink-tint); border: var(--line-thin); border-color: var(--danger); border-radius: var(--r-sm); color: var(--danger); font-size: 15px; }
 .modal-actions { display: flex; gap: 12px; margin-top: 22px; }
@@ -483,6 +519,8 @@ body.gate-open { overflow: hidden; }
 // 頂端選單的部門
 // 頂端選單最左邊的「說明手冊」頁（不是部門）
 var GUIDE_TAB = 'guide';
+// 頂端選單最右邊的「意見回饋」頁（測試期間，不是部門）
+var FEEDBACK_TAB = 'feedback';
 var DEPTS = ['2G', '2S', 'CSR', 'TLD', '2H', 'AD'].map(function (code) {
   return { code: code, label: code + '擺攤用品跟設備', recordsLabel: code + '借用與歸還紀錄' };
 });
@@ -645,6 +683,8 @@ var S = {
   partners: {},
   locations: {},
   itemLocations: {},
+  feedbacks: [], // 意見回饋，新的在前
+  fb: { filter: 'all', open: {} }, // 意見回饋的篩選和每個月份有沒有打開（沒點過的月份：最新的打開）
   // 夥伴通行碼：輸入正確後記在這台裝置（無痕或訪客模式關掉視窗就會忘記）
   passcode: recall('passcode', ''),
   gate: { required: false, error: '', busy: false },
@@ -663,7 +703,7 @@ var S = {
   bookLoanDays: 30,
   modal: null
 };
-if (S.tab !== GUIDE_TAB && !DEPTS.some(function (d) { return d.code === S.tab; })) S.tab = GUIDE_TAB;
+if (S.tab !== GUIDE_TAB && S.tab !== FEEDBACK_TAB && !DEPTS.some(function (d) { return d.code === S.tab; })) S.tab = GUIDE_TAB;
 if (!viewsOf(S.tab).some(function (v) { return v.key === S.view; })) S.view = 'items';
 if (!S.cart || typeof S.cart !== 'object') S.cart = {};
 
@@ -687,6 +727,9 @@ function cartKeyOf(item) { return item.kind === 'book' ? item.dept + ':books' : 
 function currentCartKey() { return S.view === 'books' ? S.tab + ':books' : S.tab; }
 function bookContact() { return S.contacts[BOOK_CONTACT] || S.contacts[BOOK_DEPT] || ''; }
 function onGuide() { return S.tab === GUIDE_TAB; }
+function onFeedback() { return S.tab === FEEDBACK_TAB; }
+// 說明手冊和意見回饋不是部門頁：沒有頁面切換鈕和借用清單
+function onPageTab() { return onGuide() || onFeedback(); }
 function currentDept() { return DEPTS.find(function (d) { return d.code === S.tab; }) || DEPTS[0]; }
 function partnersOf(code) { return (S.partners && S.partners[code]) || []; }
 
@@ -870,6 +913,7 @@ function applyState(state) {
   S.locations = state.locations || {};
   S.itemLocations = state.itemLocations || {};
   S.bookLoanDays = Number(state.bookLoanDays) || 30;
+  S.feedbacks = Array.isArray(state.feedbacks) ? state.feedbacks.slice().reverse() : [];
   S.loaded = true;
   var d = new Date();
   S.lastSync = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -957,6 +1001,10 @@ function renderTabs() {
       (active ? ' aria-current="true"' : '') + ' aria-label="' + esc(d.code) + '：' + esc(sub) + '">' +
       '<span class="tab-code">' + esc(d.code) + '</span><span class="tab-sub">' + esc(sub) + '</span></button>';
   }).join('');
+  var fbActive = onFeedback();
+  html += '<button type="button" class="tab tab-feedback' + (fbActive ? ' is-active' : '') + '" data-act="tab" data-tab="' + FEEDBACK_TAB + '"' +
+    (fbActive ? ' aria-current="true"' : '') + ' aria-label="意見回饋：測試期間">' +
+    '<span class="tab-code"><span>意見</span><span>回饋</span></span><span class="tab-sub">測試期間</span></button>';
   var tabs = $('#tabs');
   if (tabs.innerHTML !== html) {
     tabs.innerHTML = html;
@@ -967,9 +1015,9 @@ function renderTabs() {
 
 function renderSubnav() {
   var el = $('#subnav');
-  // 說明手冊只有一頁，不用切換鈕
-  el.hidden = onGuide();
-  if (onGuide()) { el.innerHTML = ''; return; }
+  // 說明手冊、意見回饋只有一頁，不用切換鈕
+  el.hidden = onPageTab();
+  if (onPageTab()) { el.innerHTML = ''; return; }
   var dept = currentDept();
   var html = '<nav class="subnav" aria-label="' + esc(dept.code) + ' 的頁面">' + viewsOf(dept.code).map(function (v) {
     var active = S.view === v.key;
@@ -1021,6 +1069,11 @@ function renderPage() {
       page.innerHTML = S.loadError ? errorHtml() : loadingHtml();
       renderedSig = sig;
     }
+    return;
+  }
+  if (onFeedback()) {
+    if (renderedSig !== 'feedback') { page.innerHTML = feedbackPageHtml(); renderedSig = 'feedback'; }
+    fillFeedback();
     return;
   }
   var dept = currentDept();
@@ -1542,7 +1595,7 @@ var CART_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 function renderFab() {
   var root = $('#cart-fab-root');
   var dept = currentDept();
-  var count = S.loaded && !onGuide() && S.view !== 'records' ? cartCount(currentCartKey()) : 0;
+  var count = S.loaded && !onPageTab() && S.view !== 'records' ? cartCount(currentCartKey()) : 0;
   if (!count) { root.innerHTML = ''; return; }
   var name = S.view === 'books' ? '借閱清單' : '借用清單';
   var aria = '打開' + name + '，目前 ' + count + (S.view === 'books' ? ' 本' : ' 件');
@@ -1781,6 +1834,125 @@ function loadGuide() {
   }).then(function () {
     GUIDE.loading = false;
     renderGuideBody();
+  });
+}
+
+/* ════════ 畫面：意見回饋（測試期間） ════════ */
+
+// 管理者回覆寫在試算表「夥伴測試意見回饋」的「管理者回覆」欄
+var FB_FILTERS = [
+  { key: 'all', label: '全部', test: function () { return true; } },
+  { key: 'pending', label: '還沒回覆', test: function (f) { return !f.reply; } },
+  { key: 'replied', label: '已回覆', test: function (f) { return !!f.reply; } }
+];
+var CHEVRON_ICON = '<svg class="fb-chev" width="16" height="12" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2 L7 7 L12 2" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function feedbackPageHtml() {
+  return '<div class="feedback-page">' +
+    '<h1 class="page-title">測試期間夥伴的意見回饋表<small>遇到問題、覺得不好用，或想要新功能，都可以寫在這裡</small></h1>' +
+    '<section class="card bulletin" aria-labelledby="fb-notice-title">' +
+      '<span class="pin is-left" aria-hidden="true"></span><span class="pin is-right" aria-hidden="true"></span>' +
+      '<h2 class="bulletin-tag" id="fb-notice-title">布告欄</h2>' +
+      '<p class="notice-lead">測試期間遇到問題、覺得不好用，或想要新功能，請寫在「夥伴測試意見回饋表」。</p>' +
+      '<ol class="notice-list">' +
+        '<li><span class="notice-num">1</span><div><p>「夥伴名稱」可以不填，不填會顯示「匿名」</p></div></li>' +
+        '<li><span class="notice-num">2</span><div><p>在「意見」寫下想說的話，按「送出意見」送出後，意見會列在下方「大家的意見」，所有夥伴都看得到。</p></div></li>' +
+        '<li><span class="notice-num">3</span><div><p>回報問題時，寫下在哪個分頁操作什麼出現問題、使用手機還是電腦，會比較容易確認</p></div></li>' +
+      '</ol></section>' +
+    '<section class="card fb-card" aria-labelledby="fb-form-title">' +
+      '<h2 class="section-title" id="fb-form-title"><span class="title-mark bg-mint"></span>夥伴測試意見回饋表</h2>' +
+      '<form id="fb-form" novalidate>' +
+        '<div class="field"><label for="fb-person">夥伴名稱（可以不填，不填會顯示「匿名」）</label>' +
+          '<input type="text" id="fb-person" maxlength="30" placeholder="匿名" autocomplete="off"></div>' +
+        '<div class="field"><label for="fb-message">意見 <em>*</em></label>' +
+          '<textarea id="fb-message" rows="5" maxlength="1000" placeholder="例如：在 2G 的借用清單按「送出借用單」後沒有反應（用手機）"></textarea>' +
+          '<span class="field-hint">最多 1000 字</span></div>' +
+        '<div id="fb-status" aria-live="polite"></div>' +
+        '<button type="submit" class="btn btn-pink btn-lg btn-block" id="fb-submit" style="margin-top:20px">送出意見</button>' +
+      '</form></section>' +
+    '<section class="card fb-card" aria-labelledby="fb-list-title">' +
+      '<div class="section-head"><h2 class="section-title" id="fb-list-title"><span class="title-mark bg-pink"></span>大家的意見</h2>' +
+      '<span class="count-pill" id="fb-count"></span></div>' +
+      '<div id="fb-list"></div></section>' +
+    '</div>';
+}
+
+// 日期時間是「2026/12/13 23:30」這種格式，取年月分組
+function feedbackMonth(date) {
+  var m = /^(\d{4})[\/-](\d{1,2})/.exec(String(date || ''));
+  return m ? { key: m[1] + '-' + pad(Number(m[2])), label: m[1] + ' 年 ' + Number(m[2]) + ' 月' } : { key: 'other', label: '其他' };
+}
+
+function feedbackItemHtml(f) {
+  return '<li class="fb-item"><p class="fb-message">' + esc(f.message) + '</p>' +
+    '<div class="fb-meta"><span>' + esc(f.person || '匿名') + '｜' + esc(f.date) + '</span>' +
+      (f.reply ? '' : '<span class="fb-badge">還沒回覆</span>') + '</div>' +
+    (f.reply ? '<div class="fb-reply"><div class="fb-reply-title">💬 管理者回覆</div><p>' + esc(f.reply) + '</p></div>' : '') +
+    '</li>';
+}
+
+function fillFeedback() {
+  var listEl = $('#fb-list');
+  if (!listEl) return;
+  var list = S.feedbacks;
+  $('#fb-count').textContent = list.length + ' 則';
+  if (!list.length) { patch(listEl, '<p class="fb-empty">還沒有人留言，歡迎當第一個！</p>'); return; }
+  var current = FB_FILTERS.find(function (x) { return x.key === S.fb.filter; }) || FB_FILTERS[0];
+  var groups = [];
+  list.filter(current.test).forEach(function (f) {
+    var month = feedbackMonth(f.date);
+    var g = groups.find(function (x) { return x.key === month.key; });
+    if (!g) groups.push(g = { key: month.key, label: month.label, items: [] });
+    g.items.push(f);
+  });
+  var html = '<div class="fb-filters" role="group" aria-label="篩選意見">' + FB_FILTERS.map(function (x) {
+    var on = x.key === current.key;
+    return '<button type="button" class="chip' + (on ? ' is-active' : '') + '" data-act="fb-filter" data-filter="' + x.key + '"' +
+      ' aria-pressed="' + on + '" data-key="fbf-' + x.key + '">' + x.label + '（' + list.filter(x.test).length + '）</button>';
+  }).join('') + '</div>';
+  if (!groups.length) {
+    html += '<p class="fb-empty">' + (current.key === 'pending' ? '目前的意見都回覆了 🎉' : '目前沒有' + current.label + '的意見。') + '</p>';
+  } else {
+    html += groups.map(function (g, i) {
+      var open = g.key in S.fb.open ? S.fb.open[g.key] : i === 0;
+      return '<section class="fb-month" data-key="fbm-' + g.key + '">' +
+        '<button type="button" class="fb-month-head" data-act="fb-month" data-month="' + g.key + '" data-open="' + open + '" aria-expanded="' + open + '">' +
+          '<span>' + esc(g.label) + '</span><span class="fb-month-count">' + g.items.length + ' 則</span>' + CHEVRON_ICON + '</button>' +
+        (open ? '<ul class="fb-list">' + g.items.map(feedbackItemHtml).join('') + '</ul>' : '') +
+        '</section>';
+    }).join('');
+  }
+  patch(listEl, html);
+}
+
+function submitFeedback() {
+  if (S.busy) return;
+  var msgEl = $('#fb-message');
+  var status = $('#fb-status');
+  var person = $('#fb-person').value.trim();
+  var message = msgEl.value.trim();
+  status.innerHTML = '';
+  if (!message) {
+    status.innerHTML = '<div class="form-error">請填寫「意見」</div>';
+    msgEl.classList.add('is-invalid');
+    msgEl.focus();
+    return;
+  }
+  setBusy(true, '#fb-submit', '送出中…');
+  runAction('feedback', { person: person, message: message }).then(function () {
+    var m = $('#fb-message');
+    if (m) m.value = '';
+    // 回到「全部」，最新的月份打開，剛送出的意見就在最上面
+    S.fb.filter = 'all';
+    S.fb.open = {};
+    fillFeedback();
+    var s = $('#fb-status');
+    if (s) s.innerHTML = '<div class="fb-ok">✓ 已送出，謝謝你的意見！已經列在下方「大家的意見」。</div>';
+  }, function (err) {
+    var s = $('#fb-status');
+    if (s) s.innerHTML = '<div class="form-error">' + esc(err.message) + '</div>';
+  }).then(function () {
+    setBusy(false, '#fb-submit', '送出意見');
   });
 }
 
@@ -2233,6 +2405,14 @@ function bindEvents() {
         fillRecords();
         break;
       case 'export': exportExcel(); break;
+      case 'fb-filter':
+        S.fb.filter = el.getAttribute('data-filter');
+        fillFeedback();
+        break;
+      case 'fb-month':
+        S.fb.open[el.getAttribute('data-month')] = el.getAttribute('data-open') !== 'true';
+        fillFeedback();
+        break;
       case 'demo-reset':
         if (window.confirm('要清除預覽模式裡的借用紀錄，回到一開始匯入時的狀態嗎？')) {
           Demo.reset();
@@ -2252,6 +2432,10 @@ function bindEvents() {
     } else if (t.id === 'r-key') {
       S.filter.keyword = t.value;
       fillRecords();
+    } else if (t.id === 'fb-message') {
+      if (t.classList.contains('is-invalid') && t.value) t.classList.remove('is-invalid');
+      var fbStatus = $('#fb-status');
+      if (fbStatus && fbStatus.querySelector('.fb-ok')) fbStatus.innerHTML = '';
     } else if (t.form && t.form.id === 'cart-form' && t.name) {
       S.form[t.name] = t.value;
       if (t.name === 'pdept') refreshPersonSelect();
@@ -2269,6 +2453,7 @@ function bindEvents() {
   document.addEventListener('submit', function (e) {
     if (e.target.id === 'cart-form') { e.preventDefault(); submitCart(); }
     else if (e.target.id === 'gate-form') { e.preventDefault(); if (!S.gate.busy) submitGate(); }
+    else if (e.target.id === 'fb-form') { e.preventDefault(); submitFeedback(); }
   });
 
   document.addEventListener('keydown', function (e) {
