@@ -311,6 +311,7 @@ img { display: block; }
 .tag { display: inline-block; padding: 0 8px; border: var(--line-thin); border-radius: 999px; font-size: 12px; white-space: nowrap; }
 .tag-overdue { background: var(--pink); }
 .tag-today { background: var(--peach); }
+.tag-extended { background: var(--blue); margin-left: 4px; }
 .thumb { position: relative; width: 44px; height: 44px; border: var(--line-thin); border-radius: 12px; background: var(--white); overflow: hidden; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .thumb .photo-empty { font-size: 18px; }
@@ -530,29 +531,34 @@ var PARTNER_DEPTS = ['2G', '2S', 'CSR', 'TLD', '2H', 'BD'];
 var UNLIMITED_CAP = 20;
 // 攝影器材（2H）：借用時要多填借用器材日期、時間和歸還器材時間（照「攝影器材借用表」），會寄給傑哥
 var CAMERA_CATEGORY = '攝影器材';
+// 攝影器材有自己的頁面：2H 的「攝影器材」（跟 2H 其他擺攤用品分開借）
+var CAMERA_DEPT = '2H';
 var CAMERA_RETURN_NOTE = '歸還器材時請務必跟傑哥約時間面交確認器材狀況';
-// 擺攤用品照片僅供參考的提醒（2G 布告欄第 2 點，2S、CSR、TLD 第 1 點都用這句）
-var PHOTO_NOTE = '擺攤用品照片僅供參考，若要確認實體模樣請至擺放位置查看';
-// 其他部門頁面上方的布告欄（2G 用自己的布告欄）；寫成陣列的那一點，第二句以後顯示在下面
-var DEPT_NOTICES = {
-  '2S': [PHOTO_NOTE, '若要租借，請通知負責人：Grace'],
-  CSR: [PHOTO_NOTE, '若要租借，請通知負責人：芷欣'],
-  TLD: [
-    PHOTO_NOTE,
-    '若要租借設備，請通知負責人：立承',
-    '因書籍眾多，無法提供每一本書的照片，請至書櫃位置確認書籍內容',
-    '若要租借圖書，請通知負責人：思羽'
-  ],
-  '2H': [
-    '擺攤用品跟攝影器材照片僅供參考，若要確認實體模樣請至擺放位置查看',
-    '若要租借設備，請通知負責人：Elly',
-    ['若要租借攝影器材，請通知負責人：傑哥', CAMERA_RETURN_NOTE]
-  ],
-  AD: [
-    '僅列出 AD 可以借用的設備，照片僅供參考，若要確認實體模樣請至擺放位置查看',
-    '不管線材、器材上方是否有貼上設備編號（例如：Z1234），都一定要跟 Livia 說才能借用；有設備編號的，請等 Livia 登記後才能借用'
-  ]
-};
+// 布告欄共用的句子（布告欄每一點都用「。」結尾）
+var PHOTO_NOTE = '擺攤用品照片僅供參考，若要確認實體模樣請至擺放位置查看。';
+var MAIL_NOTE = '完成借用、歸還時，系統會自動寄信通知負責的窗口，如有特殊情況，請自行聯繫負責人。';
+// 布告欄上負責人的名字照「部門窗口」工作表；還沒讀到或沒填時用這些
+var DEFAULT_CONTACTS = { '2G': 'Lili', '2S': 'Grace', 'CSR': '芷欣', 'TLD': '立承', '2H': 'Elly', 'AD': 'Livia', '2H（攝影器材）': '傑哥', '共用圖書': '思羽' };
+function contactOf(key) { return (S.contacts && S.contacts[key]) || DEFAULT_CONTACTS[key] || ''; }
+// 各部門頁上方的布告欄（說明手冊、K12 共用圖書、意見回饋的布告欄寫在各自的頁面）
+function deptNoticeLines(code, view) {
+  if (view === 'camera') {
+    var camera = contactOf(CAMERA_DEPT + '（' + CAMERA_CATEGORY + '）');
+    return [
+      CAMERA_DEPT + CAMERA_CATEGORY + '的負責人：' + camera + '。',
+      '攝影器材照片僅供參考，若要確認實體攝影器材模樣請聯繫' + camera + '。',
+      MAIL_NOTE
+    ];
+  }
+  if (code === 'AD') {
+    var ad = contactOf('AD');
+    return [
+      '僅列出 AD 可以借用的設備，照片僅供參考，若要確認實體模樣請至擺放位置查看。',
+      '不管線材、器材上方是否有貼上設備編號（例如：Z1234），都一定要跟 ' + ad + ' 說才能借用；有設備編號的，請等 ' + ad + ' 登記後才能借用。'
+    ];
+  }
+  return [code + '擺攤用品跟設備的負責人：' + contactOf(code) + '。', PHOTO_NOTE, MAIL_NOTE];
+}
 // 只列出設備給大家參考、不在網站上借還的部門：沒有「我要借用」、已被借用區和借用紀錄頁
 var REFERENCE_DEPTS = ['AD'];
 function isReferenceDept(code) { return REFERENCE_DEPTS.indexOf(code) !== -1; }
@@ -561,9 +567,10 @@ var BOOK_DEPT = 'TLD';
 var BOOK_CONTACT = '共用圖書';
 var BOOK_LABEL = 'K12 共用圖書';
 var BOOK_LOCATION = '10F 機房-進門右邊第一個鐵架';
-// 每個部門有「用品」和「紀錄」兩個頁面；TLD 另外有「K12 共用圖書」
+// 每個部門有「用品」和「紀錄」兩個頁面；2H 另外有「攝影器材」，TLD 另外有「K12 共用圖書」
 var VIEWS = [
   { key: 'items', label: '擺攤用品跟設備', short: '擺攤用品', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9 L5 3.5 H19 L21.5 9"/><path d="M9.5 13.5 h5" stroke-linecap="round"/></svg>' },
+  { key: 'camera', label: CAMERA_CATEGORY, short: CAMERA_CATEGORY, cameraOnly: true, icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>' },
   { key: 'books', label: BOOK_LABEL, short: '共用圖書', bookOnly: true, icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5 C9.5 4.5 6 4 3 4.5 V19 C6 18.5 9.5 19 12 21 C14.5 19 18 18.5 21 19 V4.5 C18 4 14.5 4.5 12 6.5 Z"/><path d="M12 6.5 V21"/></svg>' },
   { key: 'records', label: '借用與歸還紀錄', short: '借還紀錄', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18.5" rx="2.5"/><path d="M8.5 8.5 h7 M8.5 12.5 h7 M8.5 16.5 h4"/></svg>' }
 ];
@@ -710,9 +717,16 @@ if (!S.cart || typeof S.cart !== 'object') S.cart = {};
 function findItem(id) { return S.items.find(function (i) { return i.id === id; }); }
 function deptItems(code) { return S.items.filter(function (i) { return i.dept === code && i.kind !== 'book'; }); }
 function deptBooks(code) { return S.items.filter(function (i) { return i.dept === code && i.kind === 'book'; }); }
+// 這一頁要列出的用品：2H 的攝影器材在「攝影器材」頁，其他在「擺攤用品跟設備」頁
+function pageItems(code, view) {
+  var list = deptItems(code);
+  if (code !== CAMERA_DEPT) return list;
+  return list.filter(function (i) { return (view === 'camera') === isCameraItem(i); });
+}
 function viewsOf(code) {
   return VIEWS.filter(function (v) {
     if (v.bookOnly && code !== BOOK_DEPT) return false;
+    if (v.cameraOnly && code !== CAMERA_DEPT) return false;
     if (v.key === 'records' && isReferenceDept(code)) return false;
     return true;
   });
@@ -722,9 +736,17 @@ function kindOfRecord(r) {
   var item = findItem(r.itemId);
   return item ? (item.kind || 'item') : (String(r.itemId).indexOf('圖書-') === 0 ? 'book' : 'item');
 }
-// 借用清單（購物車）每一頁各一個：TLD 的用品和書分開
-function cartKeyOf(item) { return item.kind === 'book' ? item.dept + ':books' : item.dept; }
-function currentCartKey() { return S.view === 'books' ? S.tab + ':books' : S.tab; }
+// 「目前已被借用」用：書、2H 的攝影器材、其他用品各自列在自己的頁面
+function groupOfRecord(r) {
+  if (kindOfRecord(r) === 'book') return 'book';
+  return r.dept === CAMERA_DEPT && isCameraItem(findItem(r.itemId)) ? 'camera' : 'item';
+}
+// 借用清單（購物車）每一頁各一個：TLD 的用品和書、2H 的用品和攝影器材分開
+function cartKeyOf(item) {
+  if (item.kind === 'book') return item.dept + ':books';
+  return item.dept === CAMERA_DEPT && isCameraItem(item) ? item.dept + ':camera' : item.dept;
+}
+function currentCartKey() { return S.view === 'books' ? S.tab + ':books' : S.view === 'camera' ? S.tab + ':camera' : S.tab; }
 function bookContact() { return S.contacts[BOOK_CONTACT] || S.contacts[BOOK_DEPT] || ''; }
 function onGuide() { return S.tab === GUIDE_TAB; }
 function onFeedback() { return S.tab === FEEDBACK_TAB; }
@@ -944,6 +966,18 @@ function setCartQty(dept, id, qty) {
 function clampCart() {
   if (!S.loaded) return;
   var removed = [];
+  // 以前放在同一個借用清單的用品（例如 2H 的攝影器材），移到它現在那一頁的借用清單
+  Object.keys(S.cart).forEach(function (dept) {
+    var bucket = S.cart[dept];
+    Object.keys(bucket).forEach(function (id) {
+      var item = findItem(id);
+      var home = item ? cartKeyOf(item) : dept;
+      if (home === dept) return;
+      var to = S.cart[home] || (S.cart[home] = {});
+      to[id] = (to[id] || 0) + bucket[id];
+      delete bucket[id];
+    });
+  });
   Object.keys(S.cart).forEach(function (dept) {
     var bucket = S.cart[dept];
     Object.keys(bucket).forEach(function (id) {
@@ -1059,6 +1093,7 @@ function renderPage() {
   var sig, html;
   if (onGuide() && !S.loadError) {
     if (renderedSig !== 'guide') { page.innerHTML = guidePageHtml(); renderedSig = 'guide'; }
+    fillContacts();
     // 資料讀到了，代表通行碼沒問題，再去讀說明手冊
     if (S.loaded && !GUIDE.html && !GUIDE.loading && !GUIDE.error) loadGuide();
     return;
@@ -1091,17 +1126,19 @@ function renderPage() {
     fillBorrowed(dept, 'book');
     return;
   }
-  var has = deptItems(dept.code).length > 0;
+  var view = S.view === 'camera' ? 'camera' : 'items';
+  var has = pageItems(dept.code, view).length > 0;
   var hasBooks = deptBooks(dept.code).length > 0;
-  sig = 'dept|' + dept.code + '|' + has + (has ? '' : '|' + (S.contacts[dept.code] || '') + '|' + hasBooks);
+  // 布告欄上的負責人名字改了（「部門窗口」）也要重畫
+  sig = 'dept|' + dept.code + '|' + view + '|' + has + '|' + deptNoticeLines(dept.code, view).join('|') +
+    (has ? '' : '|' + (S.contacts[dept.code] || '') + '|' + hasBooks);
   if (sig !== renderedSig) {
-    page.innerHTML = has ? deptSkeleton(dept) : placeholderHtml(dept, hasBooks);
+    page.innerHTML = has ? deptSkeleton(dept, view) : placeholderHtml(dept, hasBooks);
     renderedSig = sig;
   }
   if (has) {
-    fillContacts();
-    fillAvailable(dept);
-    if (!isReferenceDept(dept.code)) fillBorrowed(dept, 'item');
+    fillAvailable(dept, view);
+    if (!isReferenceDept(dept.code)) fillBorrowed(dept, view === 'camera' ? 'camera' : 'item');
   }
 }
 
@@ -1134,62 +1171,68 @@ function placeholderHtml(dept, hasBooks) {
 
 var SEARCH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>';
 
-function deptSkeleton(dept) {
+function deptSkeleton(dept, view) {
   var ref = isReferenceDept(dept.code);
-  return '<h1 class="page-title">' + esc(dept.label) +
-      '<small>' + (ref ? '設備清單給大家參考，借用請直接找窗口' : '挑好用品加入借用清單，送出後會拿到號碼牌') + '</small></h1>' +
-    (dept.code === '2G' ? bulletin2G() : deptNoticeHtml(dept)) +
+  var camera = view === 'camera';
+  var thing = camera ? CAMERA_CATEGORY : '擺攤用品跟設備';
+  return '<h1 class="page-title">' + esc(camera ? dept.code + CAMERA_CATEGORY : dept.label) +
+      // AD 的布告欄已經寫了怎麼借，不用副標題
+      (ref ? '' : '<small>' + (camera ? '挑好器材加入借用清單，送出後會拿到號碼牌' : '挑好用品加入借用清單，送出後會拿到號碼牌') + '</small>') + '</h1>' +
+    deptNoticeHtml(dept, view) +
     '<section class="section" aria-labelledby="avail-title">' +
       '<div class="section-head"><h2 class="section-title" id="avail-title"><span class="title-mark bg-pink"></span>' +
-        (ref ? '可以借用的設備' : '目前可借用的擺攤用品跟設備') + '</h2>' +
+        (ref ? '可以借用的設備' : '目前可借用的' + thing) + '</h2>' +
       '<span class="count-pill" id="avail-count"></span></div>' +
       '<p class="section-hint">' + (ref
         ? '每項設備放在哪裡，寫在卡片的「位置」。'
         : '按「我要借用」放進借用清單，可以一次借好幾樣；右下角的借用清單填好資料就能送出。') + '</p>' +
-      '<div class="toolbar"><label class="search"><span class="sr-only">搜尋用品</span>' + SEARCH_ICON +
-      '<input type="search" id="search" placeholder="搜尋用品名稱" autocomplete="off" value="' + esc(S.search) + '"></label>' +
+      '<div class="toolbar"><label class="search"><span class="sr-only">' + (camera ? '搜尋器材' : '搜尋用品') + '</span>' + SEARCH_ICON +
+      '<input type="search" id="search" placeholder="' + (camera ? '搜尋器材名稱' : '搜尋用品名稱') + '" autocomplete="off" value="' + esc(S.search) + '"></label>' +
       '<div class="cat-jump" id="cat-jump"></div></div>' +
       '<div id="avail"></div>' +
     '</section>' +
     (ref ? '' : '<section class="section" aria-labelledby="borrowed-title">' +
       '<div class="borrowed-panel">' +
-      '<div class="section-head"><h2 class="section-title" id="borrowed-title"><span class="title-mark bg-mint"></span>目前已被借用的擺攤用品跟設備</h2>' +
+      '<div class="section-head"><h2 class="section-title" id="borrowed-title"><span class="title-mark bg-mint"></span>目前已被借用的' + thing + '</h2>' +
       '<span class="count-pill" id="borrowed-count"></span></div>' +
-      '<p class="section-hint">用完後找到自己那一列，按「我要歸還」，用品就會回到上面的可借用區；按「明細」可以看完整清單。</p>' +
+      '<p class="section-hint">用完後找到自己那一列，按「我要歸還」，' + (camera ? '器材' : '用品') + '就會回到上面的可借用區；按「明細」可以看完整清單。</p>' +
       '<div id="borrowed"></div></div>' +
     '</section>');
 }
 
-function bulletin2G() {
-  return '<section class="card bulletin" aria-labelledby="bulletin-title">' +
-    '<span class="pin is-left" aria-hidden="true"></span><span class="pin is-right" aria-hidden="true"></span>' +
-    '<h2 class="bulletin-tag" id="bulletin-title">布告欄</h2>' +
-    '<ol class="notice-list">' +
-      '<li><span class="notice-num">1</span><div><p>不同部門可租借的擺攤用品跟設備不同，若要租借，請至對應窗口的頁面，並通知原負責窗口</p>' +
-        '<div class="contact-grid" id="contacts"></div>' +
-        '<p class="notice-hint">點部門就能前往那個部門的頁面</p></div></li>' +
-      '<li><span class="notice-num">2</span><div><p>' + esc(PHOTO_NOTE) + '</p></div></li>' +
-      '<li><span class="notice-num">3</span><div><p>如果有網頁使用相關問題，請跟 Lili 說，感謝大家</p></div></li>' +
-    '</ol></section>';
+function noticeItemsHtml(lines) {
+  return lines.map(function (text, i) {
+    return '<li><span class="notice-num">' + (i + 1) + '</span><div><p>' + esc(text) + '</p></div></li>';
+  }).join('');
 }
 
-function deptNoticeHtml(dept) {
-  var list = DEPT_NOTICES[dept.code];
-  if (!list || !list.length) return '';
+function deptNoticeHtml(dept, view) {
   return '<section class="card bulletin" aria-labelledby="dept-notice-title">' +
     '<span class="pin is-left" aria-hidden="true"></span><span class="pin is-right" aria-hidden="true"></span>' +
     '<h2 class="bulletin-tag" id="dept-notice-title">布告欄</h2><ol class="notice-list">' +
-    list.map(function (entry, i) {
-      var lines = Array.isArray(entry) ? entry : [entry];
-      return '<li><span class="notice-num">' + (i + 1) + '</span><div><p>' + esc(lines[0]) + '</p>' +
-        lines.slice(1).map(function (text) { return '<p class="notice-extra">' + esc(text) + '</p>'; }).join('') + '</div></li>';
-    }).join('') +
+    noticeItemsHtml(deptNoticeLines(dept.code, view)) +
+    '</ol></section>';
+}
+
+// 說明手冊最上面的布告欄；第 3 點下面是各部門窗口，點了就到那個部門的頁面
+function guideNoticeHtml() {
+  return '<section class="card bulletin" aria-labelledby="guide-notice-title">' +
+    '<span class="pin is-left" aria-hidden="true"></span><span class="pin is-right" aria-hidden="true"></span>' +
+    '<h2 class="bulletin-tag" id="guide-notice-title">布告欄</h2><ol class="notice-list">' +
+      noticeItemsHtml(['這個系統用來借用、歸還各部門的擺攤用品、設備和 K12 共用圖書。', '按下面的標題就會展開說明。']) +
+      '<li><span class="notice-num">3</span><div><p>不同部門可租借的擺攤用品跟設備不同，請至對應窗口的頁面查看。</p>' +
+        '<div class="contact-grid" id="contacts"></div>' +
+        '<p class="notice-hint">點部門就能前往那個部門的頁面。</p></div></li>' +
+      '<li><span class="notice-num">4</span><div><p>' + esc(MAIL_NOTE) + '</p></div></li>' +
+      '<li><span class="notice-num">5</span><div><p>如果有網頁使用相關問題，請跟 Lili 說，感謝大家。</p></div></li>' +
     '</ol></section>';
 }
 
 function fillContacts() {
   var el = $('#contacts');
   if (!el) return;
+  // 資料還沒讀到時先不列（不然全部都會顯示「待確認」）
+  if (!S.loaded) { patch(el, ''); return; }
   // K12 共用圖書的窗口排在 TLD 後面，點了直接到 TLD 的「K12 共用圖書」
   function bookChip() {
     var name = S.contacts[BOOK_CONTACT] || '';
@@ -1200,9 +1243,12 @@ function fillContacts() {
   function categoryChips(d) {
     return categoryContactKeys(d.code).map(function (key) {
       var name = S.contacts[key] || '';
-      var label = d.code + ' ' + key.slice(d.code.length + 1, -1);
-      return '<button type="button" class="contact' + (name ? '' : ' is-tbd') + '" data-act="tab" data-tab="' + d.code + '" data-view="items" data-key="ct-' + esc(key) + '"' +
-        ' title="前往' + esc(d.label) + '"><span class="contact-dept">' + esc(label) + '</span>' + (name ? esc(name) : '待確認') + '</button>';
+      var category = key.slice(d.code.length + 1, -1);
+      var label = d.code + ' ' + category;
+      // 2H 的攝影器材有自己的頁面，直接到那一頁
+      var camera = d.code === CAMERA_DEPT && category === CAMERA_CATEGORY;
+      return '<button type="button" class="contact' + (name ? '' : ' is-tbd') + '" data-act="tab" data-tab="' + d.code + '" data-view="' + (camera ? 'camera' : 'items') + '" data-key="ct-' + esc(key) + '"' +
+        ' title="前往' + esc(camera ? d.code + CAMERA_CATEGORY : d.label) + '"><span class="contact-dept">' + esc(label) + '</span>' + (name ? esc(name) : '待確認') + '</button>';
     }).join('');
   }
   patch(el, DEPTS.map(function (d) {
@@ -1238,12 +1284,14 @@ function booksSkeleton(dept) {
   return '<h1 class="page-title">' + esc(BOOK_LABEL) + '<small>K12 夥伴都可以借，每次最多借 ' + days + ' 天</small></h1>' +
     '<section class="card bulletin" aria-labelledby="book-notice-title">' +
       '<span class="pin is-left" aria-hidden="true"></span><span class="pin is-right" aria-hidden="true"></span>' +
-      '<h2 class="bulletin-tag" id="book-notice-title">借閱須知</h2>' +
+      '<h2 class="bulletin-tag" id="book-notice-title">布告欄</h2>' +
       '<ol class="notice-list">' +
-        '<li><span class="notice-num">1</span><div><p>書籍放在 <b>' + esc(BOOK_LOCATION) + '</b></p><div id="book-loc"></div></div></li>' +
-        '<li><span class="notice-num">2</span><div><p>每次最多借 ' + days + ' 天。看完請放回原位，再到下方「目前已借出的書」按「我要歸還」</p></div></li>' +
-        '<li><span class="notice-num">3</span><div><p>書有折損、缺頁的話，歸還時請寫在「歸還備註」</p></div></li>' +
-        '<li><span class="notice-num">4</span><div><p>圖書窗口：<span id="book-contact"></span></p></div></li>' +
+        '<li><span class="notice-num">1</span><div><p>因書籍眾多，無法提供每一本書的照片，請至書櫃位置確認書籍內容。</p></div></li>' +
+        '<li><span class="notice-num">2</span><div><p>書籍放在 <b>' + esc(BOOK_LOCATION) + '</b>。</p><div id="book-loc"></div></div></li>' +
+        '<li><span class="notice-num">3</span><div><p>完成借用、延長、歸還時，系統會自動寄信通知負責的窗口，如有特殊情況，請自行聯繫負責人。</p></div></li>' +
+        '<li><span class="notice-num">4</span><div><p>每次最多借 ' + days + ' 天，看完請放回原位，再到下方「目前已借出的書」按「我要歸還」。</p></div></li>' +
+        '<li><span class="notice-num">5</span><div><p>來不及看完可以延長一次（一樣為 ' + days + ' 天），請到下方「目前已借出的書」，找到自己的借用紀錄，點選「我要延長」。</p></div></li>' +
+        '<li><span class="notice-num">6</span><div><p>書有折損、缺頁的話，歸還時請寫在「歸還備註」。</p></div></li>' +
       '</ol></section>' +
     '<section class="section" aria-labelledby="avail-title">' +
       '<div class="section-head"><h2 class="section-title" id="avail-title"><span class="title-mark bg-pink"></span>目前可借的書</h2>' +
@@ -1258,22 +1306,17 @@ function booksSkeleton(dept) {
       '<div class="borrowed-panel">' +
       '<div class="section-head"><h2 class="section-title" id="borrowed-title"><span class="title-mark bg-mint"></span>目前已借出的書</h2>' +
       '<span class="count-pill" id="borrowed-count"></span></div>' +
-      '<p class="section-hint">看完後找到自己那一列，按「我要歸還」，書就會回到上面的可借區；按「明細」可以看借了哪些書。</p>' +
+      '<p class="section-hint">看完後找到自己那一列，按「我要歸還」，書就會回到上面的可借區；來不及看完可以按「我要延長」（只能延長一次）；按「明細」可以看借了哪些書。</p>' +
       '<div id="borrowed"></div></div>' +
     '</section>';
 }
 
 function fillBookContact() {
-  // 借閱須知第 1 點下面的「位置」按鈕（「位置說明」有寫這個位置才會出現）
+  // 布告欄第 2 點（書籍放的位置）下面的「位置」按鈕（「位置說明」有寫這個位置才會出現）
   patch($('#book-loc'), locationInfo(BOOK_LOCATION)
     ? '<button type="button" class="btn btn-sm btn-blue notice-loc loc-btn" data-act="loc" data-loc="' + esc(BOOK_LOCATION) + '" data-key="book-loc"' +
       ' aria-label="看書籍位置的說明和照片">' + PIN_ICON + '位置</button>'
     : '');
-  var el = $('#book-contact');
-  if (!el) return;
-  var name = bookContact();
-  var text = name || '待確認';
-  if (el.textContent !== text) el.textContent = text;
 }
 
 function bookMatches(book, q) {
@@ -1391,7 +1434,7 @@ function noteBodyHtml(m) {
     return '<p>' + (item ? '這個用品目前沒有說明。' : '找不到這個用品，可能已從清單移除。') + '</p>' +
       '<div class="modal-actions"><button type="button" class="btn" data-act="close-modal" data-autofocus>關閉</button></div>';
   }
-  var inCart = cartQty(item.dept, item.id);
+  var inCart = cartQty(cartKeyOf(item), item.id);
   var action = '';
   if (isReferenceDept(item.dept) || !(item.available > 0)) action = '';
   else if (!inCart) action = '<button type="button" class="btn btn-pink" data-act="add" data-id="' + esc(item.id) + '">我要借用</button>';
@@ -1452,8 +1495,9 @@ function categoriesOf(items) {
 // 2G-05 → 5；拆成好幾種的用品（例如 2G-56A）→ 56A
 function itemNumber(item) { var m = String(item.id).match(/(\d+)([A-Za-z]?)$/); return m ? Number(m[1]) + m[2].toUpperCase() : ''; }
 
-function fillAvailable(dept) {
-  var all = deptItems(dept.code);
+function fillAvailable(dept, view) {
+  var all = pageItems(dept.code, view);
+  var what = view === 'camera' ? '器材' : '用品';
   var ref = isReferenceDept(dept.code);
   // 只供參考的部門不在網站上借，所以全部列出來
   var available = ref ? all : all.filter(function (i) { return i.available > 0; });
@@ -1470,11 +1514,11 @@ function fillAvailable(dept) {
 
   var el = $('#avail');
   if (!available.length) {
-    patch(el, emptyHtml('目前所有用品都借出去了，可以看看下面是誰借走的。'));
+    patch(el, emptyHtml('目前所有' + what + '都借出去了，可以看看下面是誰借走的。'));
     return;
   }
   if (!shown.length) {
-    patch(el, emptyHtml('找不到名稱有「' + S.search.trim() + '」的可借用品。'));
+    patch(el, emptyHtml('找不到名稱有「' + S.search.trim() + '」的可借' + what + '。'));
     return;
   }
   patch(el, cats.map(function (c, idx) {
@@ -1490,7 +1534,7 @@ function fillAvailable(dept) {
 
 function itemCard(item) {
   var ref = isReferenceDept(item.dept);
-  var inCart = cartQty(item.dept, item.id);
+  var inCart = cartQty(cartKeyOf(item), item.id);
   var btn;
   if (!inCart) {
     btn = '<button type="button" class="btn btn-pink btn-block" data-act="add" data-id="' + esc(item.id) + '">我要借用</button>';
@@ -1526,12 +1570,13 @@ function borrowedOrders(deptCode, kind) {
   var list = [];
   S.records.forEach(function (r) {
     if (r.status !== STATUS_BORROWED || (deptCode && r.dept !== deptCode)) return;
-    if (kind && kindOfRecord(r) !== kind) return;
+    if (kind && groupOfRecord(r) !== kind) return;
     var o = map[r.order];
     if (!o) {
-      o = map[r.order] = { order: r.order, time: r.time, person: r.person, personDept: r.personDept, returnDate: r.returnDate, lines: [] };
+      o = map[r.order] = { order: r.order, time: r.time, person: r.person, personDept: r.personDept, returnDate: r.returnDate, extended: '', lines: [] };
       list.push(o);
     }
+    if (r.extended) o.extended = r.extended;
     o.lines.push(r);
   });
   list.forEach(function (o) {
@@ -1555,6 +1600,7 @@ function dueTag(returnDate) {
 // 目前已被借用：跟借用與歸還紀錄一樣用表格，人多也不會擠；完整清單按「明細」看
 function fillBorrowed(dept, kind) {
   var isBook = kind === 'book';
+  var isCamera = kind === 'camera';
   var unit = isBook ? ' 本' : ' 件';
   var orders = borrowedOrders(dept.code, kind);
   var total = orders.reduce(function (n, o) { return n + o.qty; }, 0);
@@ -1566,14 +1612,14 @@ function fillBorrowed(dept, kind) {
   $('#borrowed-count').textContent = orders.length ? people.length + ' 位夥伴・' + total + unit : '沒有借出';
   var el = $('#borrowed');
   if (!orders.length) {
-    patch(el, emptyHtml(isBook ? '目前沒有借出的書' : '目前沒有借出的用品'));
+    patch(el, emptyHtml(isBook ? '目前沒有借出的書' : isCamera ? '目前沒有借出的攝影器材' : '目前沒有借出的用品'));
     return;
   }
   var today = todayIso();
-  var what = isBook ? '借的書' : '借用的用品';
+  var what = isBook ? '借的書' : isCamera ? '借用的器材' : '借用的用品';
   patch(el, '<div class="card table-card"><table class="table borrowed-table">' +
     '<thead><tr><th scope="col">借用夥伴</th><th scope="col">號碼牌</th><th scope="col">' + what + '</th>' +
-    '<th scope="col">預計歸還日</th><th scope="col"><span class="sr-only">明細和歸還</span></th></tr></thead><tbody>' +
+    '<th scope="col">預計歸還日</th><th scope="col"><span class="sr-only">' + (isBook ? '明細、延長和歸還' : '明細和歸還') + '</span></th></tr></thead><tbody>' +
     orders.map(function (o) {
       var overdue = o.due && o.due < today;
       var names = o.lines.map(function (l) { return esc(l.itemName) + (l.qty > 1 ? ' ×' + l.qty : ''); }).join('、');
@@ -1582,9 +1628,12 @@ function fillBorrowed(dept, kind) {
         '<td data-label="號碼牌"><span class="ticket">' + esc(o.order) + '</span></td>' +
         '<td data-label="' + what + '"><span class="line-list"><span class="line-names">' + names + '</span>' +
           '<span class="line-total">共 ' + o.qty + unit + '</span></span></td>' +
-        '<td data-label="預計歸還日" class="nowrap">' + (o.returnDate ? shortDate(o.returnDate) : '<span class="muted">未填</span>') + ' ' + dueTag(o.returnDate) + '</td>' +
+        '<td data-label="預計歸還日" class="nowrap">' + (o.returnDate ? shortDate(o.returnDate) : '<span class="muted">未填</span>') + ' ' + dueTag(o.returnDate) +
+          (o.extended ? '<span class="tag tag-extended">已延長</span>' : '') + '</td>' +
         '<td class="row-actions">' +
           '<button type="button" class="btn btn-sm btn-blue" data-act="detail" data-order="' + esc(o.order) + '">明細</button>' +
+          // 書可以延長一次
+          (isBook && !o.extended ? '<button type="button" class="btn btn-sm btn-peach" data-act="extend" data-order="' + esc(o.order) + '">我要延長</button>' : '') +
           '<button type="button" class="btn btn-sm btn-mint" data-act="return" data-orders="' + esc(o.order) + '">我要歸還</button>' +
         '</td></tr>';
     }).join('') + '</tbody></table></div>');
@@ -1655,13 +1704,14 @@ function allOrders(deptCode) {
     if (deptCode && r.dept !== deptCode) return;
     var o = map[r.order];
     if (!o) {
-      o = map[r.order] = { order: r.order, dept: r.dept, time: r.time, person: r.person, personDept: r.personDept, purpose: r.purpose, returnDate: r.returnDate, lines: [] };
+      o = map[r.order] = { order: r.order, dept: r.dept, time: r.time, person: r.person, personDept: r.personDept, purpose: r.purpose, returnDate: r.returnDate, extended: '', lines: [] };
       list.push(o);
     }
     o.lines.push(r);
   });
   list.forEach(function (o) {
     o.kind = kindOfRecord(o.lines[0]);
+    o.extended = (o.lines.find(function (l) { return l.extended; }) || {}).extended || '';
     o.notes = o.lines.map(function (l) { return l.note; }).filter(function (n, i, all) { return n && all.indexOf(n) === i; });
     o.open = o.lines.some(function (l) { return l.status === STATUS_BORROWED; });
     o.returnedAt = o.open ? '' : (o.lines.map(function (l) { return l.returnedAt; }).sort().pop() || '');
@@ -1730,7 +1780,7 @@ function fillRecords() {
         '<td data-label="借用夥伴"><span class="person-cell"><span>' + personHtml(o.person, o.personDept) + '</span>' +
           '<button type="button" class="btn btn-sm btn-blue" data-act="detail" data-order="' + esc(o.order) + '">明細</button></span></td>' +
         '<td data-label="狀態">' + (o.open
-          ? '<span class="status status-open">借用中</span>'
+          ? '<span class="status status-open">借用中</span>' + (o.extended ? '<span class="tag tag-extended">已延長</span>' : '')
           : '<span class="status status-done">已歸還 ' + shortDate(o.returnedAt) + '</span>') + '</td>' +
         '</tr>';
     }).join('') + '</tbody></table></div>');
@@ -1744,7 +1794,7 @@ function exportExcel() {
       rows.push({
         '號碼牌': o.order, '類型': o.kind === 'book' ? '圖書' : '擺攤用品', '借用時間': o.time || '匯入前已借出', '借用夥伴': o.person,
         '夥伴部門': o.personDept, '借用目的': o.purpose, '預計歸還日': o.returnDate, '用品名稱': l.itemName, '數量': l.qty,
-        '狀態': l.status, '歸還時間': l.returnedAt || '', '歸還備註': l.note || ''
+        '狀態': l.status, '歸還時間': l.returnedAt || '', '歸還備註': l.note || '', '延長紀錄': l.extended || ''
       });
     });
   });
@@ -1752,7 +1802,7 @@ function exportExcel() {
   var name = currentDept().recordsLabel + '_' + (S.filter.start || '最早') + '_' + (S.filter.end || '最新');
   if (window.XLSX) {
     var ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = [14, 8, 18, 10, 10, 20, 12, 30, 6, 8, 18, 24].map(function (w) { return { wch: w }; });
+    ws['!cols'] = [14, 8, 18, 10, 10, 20, 12, 30, 6, 8, 18, 24, 34].map(function (w) { return { wch: w }; });
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '借用紀錄');
     XLSX.writeFile(wb, name + '.xlsx');
@@ -1803,6 +1853,7 @@ function renderModal() {
   if (m.type === 'cart') body = cartModalHtml(m);
   else if (m.type === 'success') body = successModalHtml(m);
   else if (m.type === 'return') body = returnModalHtml(m);
+  else if (m.type === 'extend') body = extendModalHtml(m);
   else if (m.type === 'detail') body = detailModalHtml(m);
   else if (m.type === 'book') body = bookModalHtml(m);
   else if (m.type === 'note') body = noteModalHtml(m);
@@ -1855,9 +1906,9 @@ function feedbackPageHtml() {
       '<h2 class="bulletin-tag" id="fb-notice-title">布告欄</h2>' +
       '<p class="notice-lead">測試期間遇到問題、覺得不好用，或想要新功能，請寫在「夥伴測試意見回饋表」。</p>' +
       '<ol class="notice-list">' +
-        '<li><span class="notice-num">1</span><div><p>「夥伴名稱」可以不填，不填會顯示「匿名」</p></div></li>' +
+        '<li><span class="notice-num">1</span><div><p>「夥伴名稱」可以不填，不填會顯示「匿名」。</p></div></li>' +
         '<li><span class="notice-num">2</span><div><p>在「意見」寫下想說的話，按「送出意見」送出後，意見會列在下方「大家的意見」，所有夥伴都看得到。</p></div></li>' +
-        '<li><span class="notice-num">3</span><div><p>回報問題時，寫下在哪個分頁操作什麼出現問題、使用手機還是電腦，會比較容易確認</p></div></li>' +
+        '<li><span class="notice-num">3</span><div><p>回報問題時，寫下在哪個分頁操作什麼出現問題、使用手機還是電腦，會比較容易確認。</p></div></li>' +
       '</ol></section>' +
     '<section class="card fb-card" aria-labelledby="fb-form-title">' +
       '<h2 class="section-title" id="fb-form-title"><span class="title-mark bg-mint"></span>夥伴測試意見回饋表</h2>' +
@@ -1958,6 +2009,7 @@ function submitFeedback() {
 
 function guidePageHtml() {
   return '<h1 class="page-title">說明手冊<small>一步一步教你借用、歸還和查紀錄（有截圖）</small></h1>' +
+    guideNoticeHtml() +
     '<div class="card guide-page" id="guide-body">' + guideBodyHtml() + '</div>';
 }
 
@@ -1982,6 +2034,7 @@ function refreshModal() {
   if (m.type === 'cart') fillCartLines();
   if (m.type === 'detail') patch($('#modal-live'), detailBodyHtml(m));
   if (m.type === 'return') patch($('#modal-live'), returnBodyHtml(m));
+  if (m.type === 'extend') patch($('#modal-live'), extendBodyHtml(m));
   if (m.type === 'book') patch($('#modal-live'), bookBodyHtml(m));
   if (m.type === 'note') patch($('#modal-live'), noteBodyHtml(m));
 }
@@ -2297,6 +2350,59 @@ function confirmReturn() {
   });
 }
 
+// 延長借書：從原本的預計歸還日（已經過了或沒填就從今天）再借 S.bookLoanDays 天，跟系統算的一樣
+function extendedDue(returnDate) {
+  var due = toIso(returnDate), today = todayIso();
+  return addDays(due && due > today ? due : today, S.bookLoanDays);
+}
+
+function extendModalHtml(m) {
+  return '<h2 class="modal-title" id="modal-title">延長借閱</h2><div id="modal-live">' + extendBodyHtml(m) + '</div>' +
+    '<div class="form-error" id="extend-error" role="alert" hidden></div>' +
+    '<div class="modal-actions"><button type="button" class="btn" data-act="close-modal">取消</button>' +
+    '<button type="button" class="btn btn-peach" id="extend-submit" data-act="confirm-extend" data-autofocus>確認延長</button></div>';
+}
+
+function extendBodyHtml(m) {
+  var lines = openLinesOf([m.order]);
+  if (!lines.length) return '<p>這張借閱單的書已經歸還了，不用延長。</p>';
+  if (lines.some(function (l) { return l.extended; })) return '<p>這張借閱單已經延長過了，每張借閱單只能延長一次。</p>';
+  var total = lines.reduce(function (n, l) { return n + l.qty; }, 0);
+  var due = lines[0].returnDate;
+  var contact = bookContact();
+  return '<p style="margin:0 0 12px">下面 ' + total + ' 本書可以再借 ' + S.bookLoanDays + ' 天。每張借閱單只能延長一次。</p>' +
+    '<dl class="info-grid">' +
+      '<div><dt>原本的預計歸還日</dt><dd>' + (due ? longDate(due) : '<span class="muted">未填</span>') + '</dd></div>' +
+      '<div><dt>延長後的預計歸還日</dt><dd><b>' + longDate(extendedDue(due)) + '</b></dd></div>' +
+    '</dl>' +
+    '<div class="list-box" style="margin-top:12px">' + lines.map(function (l) {
+      var item = findItem(l.itemId);
+      var thumb = item ? '<span class="thumb book-cover bg-' + bookColor(item) + '" style="width:40px;height:54px;border-radius:5px 9px 9px 5px" aria-hidden="true"></span>'
+        : '<span class="thumb">' + photoHtml(item, l.itemName) + '</span>';
+      return '<div class="cart-line">' + thumb +
+        '<div class="cart-line-name">' + esc(l.itemName) + '<small>號碼牌 ' + esc(l.order) + '</small></div><span class="line-qty">× ' + l.qty + '</span></div>';
+    }).join('') + '</div>' +
+    '<p class="note" style="background:var(--blue)">按「確認延長」後，系統會自動寄信通知圖書窗口' + (contact ? ' ' + esc(contact) : '') + '。</p>';
+}
+
+function confirmExtend() {
+  if (S.busy || !S.modal) return;
+  var order = S.modal.order;
+  var lines = openLinesOf([order]);
+  if (!lines.length || lines.some(function (l) { return l.extended; })) { closeModal(); return; }
+  setBusy(true, '#extend-submit', '延長中…');
+  runAction('extend', { orderNumber: order }).then(function (result) {
+    S.busy = false;
+    closeModal();
+    var notified = (result && result.notified) || [];
+    toast('已延長，新的預計歸還日是 ' + longDate(result.returnDate) + '。' + (notified.length ? '已寄信通知 ' + notified.join('、') + '。' : ''));
+  }, function (err) {
+    setBusy(false, '#extend-submit', '確認延長');
+    var box = $('#extend-error');
+    if (box) { box.textContent = err.message; box.hidden = false; }
+  });
+}
+
 function detailModalHtml(m) {
   return '<h2 class="modal-title" id="modal-title">借用明細</h2><div id="modal-live">' + detailBodyHtml(m) + '</div>' +
     '<div class="modal-actions"><button type="button" class="btn btn-blue" data-act="close-modal">關閉</button></div>';
@@ -2315,6 +2421,7 @@ function detailBodyHtml(m) {
       '<div class="is-wide"><dt>借用目的</dt><dd>' + esc(o.purpose) + '</dd></div>' +
       '<div><dt>預計歸還日</dt><dd>' + (o.returnDate ? longDate(o.returnDate) + ' ' + (o.open ? dueTag(o.returnDate) : '') : '<span class="muted">未填</span>') + '</dd></div>' +
       '<div><dt>實際歸還</dt><dd>' + (o.open ? '<span class="muted">尚未歸還</span>' : esc(o.returnedAt)) + '</dd></div>' +
+      (o.extended ? '<div class="is-wide"><dt>延長</dt><dd>' + esc(o.extended) + '</dd></div>' : '') +
       (o.notes.length ? '<div class="is-wide"><dt>歸還備註</dt><dd>' + esc(o.notes.join('；')) + '</dd></div>' : '') +
     '</dl>' +
     '<div class="modal-section"><p class="modal-section-title">' + (isBook ? '借的書（共 ' + o.qty + ' 本）' : '借用的擺攤用品跟設備（共 ' + o.qty + ' 件）') + '</p>' +
@@ -2351,7 +2458,7 @@ function bindEvents() {
       case 'view':
         var nextTab = el.getAttribute('data-tab') || S.tab;
         var nextView = el.getAttribute('data-view') || S.view;
-        // 換到沒有「K12 共用圖書」的部門時，回到用品頁
+        // 換到沒有「K12 共用圖書」或「攝影器材」的部門時，回到用品頁
         if (!viewsOf(nextTab).some(function (v) { return v.key === nextView; })) nextView = 'items';
         if (S.modal) closeModal();
         if (nextTab !== S.tab || nextView !== S.view) {
@@ -2393,6 +2500,10 @@ function bindEvents() {
         openModal({ type: 'return', orders: el.getAttribute('data-orders').split('|'), returnFocus: el });
         break;
       case 'confirm-return': confirmReturn(); break;
+      case 'extend':
+        openModal({ type: 'extend', order: el.getAttribute('data-order'), returnFocus: el });
+        break;
+      case 'confirm-extend': confirmExtend(); break;
       case 'detail': openModal({ type: 'detail', order: el.getAttribute('data-order'), returnFocus: el }); break;
       case 'jump':
         var target = document.getElementById(el.getAttribute('data-target'));
@@ -2428,7 +2539,7 @@ function bindEvents() {
     if (t.id === 'search') {
       S.search = t.value;
       if (S.view === 'books') fillBooks(currentDept());
-      else fillAvailable(currentDept());
+      else fillAvailable(currentDept(), S.view === 'camera' ? 'camera' : 'items');
     } else if (t.id === 'r-key') {
       S.filter.keyword = t.value;
       fillRecords();
