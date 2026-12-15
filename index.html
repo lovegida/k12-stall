@@ -534,6 +534,8 @@ var CAMERA_CATEGORY = '攝影器材';
 // 攝影器材有自己的頁面：2H 的「攝影器材」（跟 2H 其他擺攤用品分開借）
 var CAMERA_DEPT = '2H';
 var CAMERA_RETURN_NOTE = '歸還器材時請務必跟傑哥約時間面交確認器材狀況';
+// 攝影器材卡片上名稱下面那行（取代「位置：…」）
+function cameraLocNote() { return '攝影器材照片跟擺放位置請洽' + contactOf(CAMERA_DEPT + '（' + CAMERA_CATEGORY + '）'); }
 // 布告欄共用的句子（布告欄每一點都用「。」結尾）
 var PHOTO_NOTE = '擺攤用品照片僅供參考，若要確認實體模樣請至擺放位置查看。';
 var MAIL_NOTE = '完成借用、歸還時，系統會自動寄信通知負責的窗口，如有特殊情況，請自行聯繫負責人。';
@@ -1548,7 +1550,8 @@ function itemCard(item) {
     '<div class="photo">' + photoHtml(item, item.name) + (no ? '<span class="no">No.' + no + '</span>' : '') + '</div>' +
     '<div class="item-body">' +
       '<h4 class="item-name">' + esc(item.name) + '</h4>' +
-      (item.location ? itemLocHtml(item.location, item.id) : '') +
+      // 攝影器材的照片和位置由傑哥說明，卡片上不寫位置
+      (isCameraItem(item) ? '<p class="item-loc">' + esc(cameraLocNote()) + '</p>' : item.location ? itemLocHtml(item.location, item.id) : '') +
       (item.note ? '<button type="button" class="btn btn-sm btn-blue item-note-btn" data-act="item-note" data-id="' + esc(item.id) + '"' +
         ' aria-label="看「' + esc(item.name) + '」的說明">說明</button>' : '') +
       (item.unlimited
