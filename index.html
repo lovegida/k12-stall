@@ -522,8 +522,11 @@ body.gate-open { overflow: hidden; }
 var GUIDE_TAB = 'guide';
 // 頂端選單最右邊的「意見回饋」頁（測試期間，不是部門）
 var FEEDBACK_TAB = 'feedback';
+// 用品頁的名稱：大部分是「○○擺攤用品跟設備」；AD 只列設備，叫「AD設備」
+var ITEMS_PAGE_NAMES = { 'AD': '設備' };
+function itemsPageName(code) { return ITEMS_PAGE_NAMES[code] || '擺攤用品跟設備'; }
 var DEPTS = ['2G', '2S', 'CSR', 'TLD', '2H', 'AD'].map(function (code) {
-  return { code: code, label: code + '擺攤用品跟設備', recordsLabel: code + '借用與歸還紀錄' };
+  return { code: code, label: code + itemsPageName(code), recordsLabel: code + '借用與歸還紀錄' };
 });
 // 「借用夥伴」可以選的部門（BD 沒有自己的頁面，但可以借）
 var PARTNER_DEPTS = ['2G', '2S', 'CSR', 'TLD', '2H', 'BD'];
@@ -1058,10 +1061,12 @@ function renderSubnav() {
   var html = '<nav class="subnav" aria-label="' + esc(dept.code) + ' 的頁面">' + viewsOf(dept.code).map(function (v) {
     var active = S.view === v.key;
     // 手機上換成短的名稱，三個按鈕才放得下
-    var long = v.bookOnly ? v.label : dept.code + v.label;
+    var items = v.key === 'items';
+    var long = v.bookOnly ? v.label : items ? dept.label : dept.code + v.label;
+    var short = items && ITEMS_PAGE_NAMES[dept.code] ? ITEMS_PAGE_NAMES[dept.code] : v.short;
     return '<button type="button" class="subnav-btn' + (active ? ' is-active' : '') + '" data-act="view" data-view="' + v.key + '"' +
       (active ? ' aria-current="page"' : '') + ' aria-label="' + esc(long) + '">' + v.icon +
-      '<span class="label-long">' + esc(long) + '</span><span class="label-short" aria-hidden="true">' + esc(v.short) + '</span></button>';
+      '<span class="label-long">' + esc(long) + '</span><span class="label-short" aria-hidden="true">' + esc(short) + '</span></button>';
   }).join('') + '</nav>';
   if (el.innerHTML !== html) el.innerHTML = html;
 }
